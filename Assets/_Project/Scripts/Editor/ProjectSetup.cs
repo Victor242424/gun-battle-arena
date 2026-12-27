@@ -154,7 +154,7 @@ namespace GunBattleArena.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
-        private static Material GetMaterial(string name, float gray)
+        internal static Material GetMaterial(string name, float gray)
         {
             string path = $"{Root}/Materials/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -203,7 +203,7 @@ namespace GunBattleArena.EditorTools
                 new Vector3(0f, 28f, -16f), Quaternion.Euler(60f, 0f, 0f));
         }
 
-        private static void CreateLight()
+        internal static void CreateLight()
         {
             var lightObject = new GameObject("Directional Light");
             var light = lightObject.AddComponent<Light>();
