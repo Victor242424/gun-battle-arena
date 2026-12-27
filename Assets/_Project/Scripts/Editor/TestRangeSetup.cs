@@ -128,7 +128,7 @@ namespace GunBattleArena.EditorTools
             target.FindProperty(field).objectReferenceValue = value;
         }
 
-        private static Material UnlitMaterial(string name, Color color)
+        internal static Material UnlitMaterial(string name, Color color)
         {
             string path = $"Assets/_Project/Materials/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
