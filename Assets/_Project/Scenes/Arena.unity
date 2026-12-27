@@ -931,6 +931,8 @@ GameObject:
   - component: {fileID: 738404478}
   - component: {fileID: 738404477}
   - component: {fileID: 738404476}
+  - component: {fileID: 738404481}
+  - component: {fileID: 738404480}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Untagged
@@ -1033,6 +1035,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &738404480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 738404475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a4bc2a63a461184e96028c42c6a8e7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunBattleArena.Combat.CombatFeedback
+--- !u!114 &738404481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 738404475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42d16a9667b992f478f61aac68d0655a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunBattleArena.Combat.Health
+  maximum: 100
 --- !u!1 &981131451
 GameObject:
   m_ObjectHideFlags: 0
