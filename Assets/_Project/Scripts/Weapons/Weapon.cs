@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GunBattleArena.Ballistics;
+using GunBattleArena.Combat;
 using UnityEngine;
 
 namespace GunBattleArena.Weapons
@@ -63,6 +64,7 @@ namespace GunBattleArena.Weapons
 
             impacts.Clear();
             tracer.TraceSegment(bullet, origin + direction.normalized * range, hitMask, impacts);
+            HitDamage.Apply(impacts, ammo);
             Fired?.Invoke(origin, bullet.Position, impacts);
             return true;
         }
