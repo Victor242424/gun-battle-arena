@@ -34,6 +34,17 @@ namespace GunBattleArena.EditorTools
                 return;
             }
 
+            Configure(player, camera);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Player ready. Press Play: WASD to move, mouse to aim.");
+        }
+
+        /// <summary>Adds movement, aiming and input to a character.</summary>
+        internal static void Configure(GameObject player, Camera camera)
+        {
             // CharacterController is its own capsule collider.
             if (player.TryGetComponent(out CapsuleCollider capsule))
             {
@@ -59,11 +70,6 @@ namespace GunBattleArena.EditorTools
             var input = new SerializedObject(GetOrAdd<PlayerController>(player));
             input.FindProperty("aimCamera").objectReferenceValue = camera;
             input.ApplyModifiedPropertiesWithoutUndo();
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            AssetDatabase.SaveAssets();
-            Debug.Log("Player ready. Press Play: WASD to move, mouse to aim.");
         }
 
         private static T GetOrAdd<T>(GameObject target) where T : Component

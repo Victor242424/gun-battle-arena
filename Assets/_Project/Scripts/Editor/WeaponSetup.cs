@@ -39,8 +39,7 @@ namespace GunBattleArena.EditorTools
                 return;
             }
 
-            WeaponData revolver = GetRevolverData();
-            if (revolver == null)
+            if (!Configure(player))
             {
                 return;
             }
@@ -51,6 +50,22 @@ namespace GunBattleArena.EditorTools
             SetSurface("Wall North", "Concrete");
             SetSurface("Cover Right", "Concrete");
             MakeWoodCover("Cover Left");
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Weapon ready. Press Play: left click to fire, R to reload.");
+        }
+
+        /// <summary>Gives a character a revolver, shot effects and the ammo display.</summary>
+        /// <returns>False if the data assets are missing.</returns>
+        internal static bool Configure(GameObject player)
+        {
+            WeaponData revolver = GetRevolverData();
+            if (revolver == null)
+            {
+                return false;
+            }
 
             Transform muzzleFlash = BuildRevolver(player.transform);
             LineRenderer tracerLine = BuildTracer(player.transform);
@@ -76,11 +91,7 @@ namespace GunBattleArena.EditorTools
             effects.ApplyModifiedPropertiesWithoutUndo();
 
             GetOrAdd<AmmoHud>(player);
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            AssetDatabase.SaveAssets();
-            Debug.Log("Weapon ready. Press Play: left click to fire, R to reload.");
+            return true;
         }
 
         private static WeaponData GetRevolverData()
@@ -116,7 +127,12 @@ namespace GunBattleArena.EditorTools
                 return;
             }
 
-            var surface = new SerializedObject(GetOrAdd<BallisticSurface>(wall));
+            ApplySurface(wall, material);
+        }
+
+        internal static void ApplySurface(GameObject target, string material)
+        {
+            var surface = new SerializedObject(GetOrAdd<BallisticSurface>(target));
             SetReference(surface, "material",
                 AssetDatabase.LoadAssetAtPath<BallisticMaterialData>($"{Data}{material}.asset"));
             surface.ApplyModifiedPropertiesWithoutUndo();

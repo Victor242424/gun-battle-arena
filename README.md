@@ -16,6 +16,9 @@ Open `Assets/_Project/Scenes/Arena.unity` and press Play.
 | F5 | Restart |
 | Esc | Quit (builds only) |
 
+Duel test scene (in progress): run **Tools > Gun Battle Arena > Build Duel Scene** to create
+`Scenes/Duel.unity`.
+
 `Scenes/TestRange.unity` compares wall materials: press Play, then Space.
 
 ## Code

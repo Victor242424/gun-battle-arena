@@ -15,12 +15,23 @@ namespace GunBattleArena.EditorTools
             CreateMaterial("Wood", 40f, 60f);
             CreateMaterial("Concrete", 300f, 250f);
             CreateMaterial("SheetSteel", 150f, 2500f);
+            CreateCoverMaterials();
 
             // The AmmoData field defaults are the .44 Magnum values.
             CreateIfMissing<AmmoData>("Magnum44");
 
             AssetDatabase.SaveAssets();
             Debug.Log("Ballistic data is in " + Folder);
+        }
+
+        /// <summary>
+        /// Hollow objects, tuned for gameplay: the cost covers both metal skins and the low
+        /// per-centimetre value stands for the mostly empty space between them.
+        /// </summary>
+        internal static void CreateCoverMaterials()
+        {
+            CreateMaterial("SteelDrum", 400f, 6f);
+            CreateMaterial("CarBody", 300f, 4f);
         }
 
         private static void CreateMaterial(string name, float surfaceCost, float resistancePerCm)

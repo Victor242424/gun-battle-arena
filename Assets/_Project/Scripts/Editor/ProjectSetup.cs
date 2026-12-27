@@ -170,7 +170,7 @@ namespace GunBattleArena.EditorTools
             return material;
         }
 
-        private static void CreateBox(string name, Transform parent, Vector3 position, Vector3 size, Material material)
+        internal static GameObject CreateBox(string name, Transform parent, Vector3 position, Vector3 size, Material material)
         {
             GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
@@ -180,15 +180,17 @@ namespace GunBattleArena.EditorTools
             box.transform.position = position;
             box.transform.localScale = size;
             box.GetComponent<Renderer>().sharedMaterial = material;
+            return box;
         }
 
-        private static void CreateCharacter(string name, Vector3 position, Material material, string layerName)
+        internal static GameObject CreateCharacter(string name, Vector3 position, Material material, string layerName)
         {
             GameObject character = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             character.name = name;
             character.layer = LayerMask.NameToLayer(layerName);
             character.transform.position = position;
             character.GetComponent<Renderer>().sharedMaterial = material;
+            return character;
         }
 
         private static void CreateCamera()
