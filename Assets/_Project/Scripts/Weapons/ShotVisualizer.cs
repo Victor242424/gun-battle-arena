@@ -57,6 +57,17 @@ namespace GunBattleArena.Weapons
             }
         }
 
+        // Turning the view off also removes the last shot from the screen.
+        private void OnDisable()
+        {
+            if (shot != null)
+            {
+                Destroy(shot);
+            }
+
+            labels.Clear();
+        }
+
         private void AddMarker(Vector3 position, Material material)
         {
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
