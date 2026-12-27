@@ -68,7 +68,7 @@ namespace GunBattleArena.Game
         {
             GUI.Label(new Rect(10f, 10f, 420f, 22f), "F1 ballistics view   F5 restart   Esc quit");
 
-            if (enemy.IsDead)
+            if (enemy != null && enemy.IsDead)
             {
                 GUI.Box(new Rect(Screen.width / 2f - 130f, 40f, 260f, 30f),
                     "Enemy down - press F5 to restart");

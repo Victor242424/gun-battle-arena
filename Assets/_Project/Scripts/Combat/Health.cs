@@ -13,6 +13,8 @@ namespace GunBattleArena.Combat
 
         public event Action Died;
 
+        public event Action Restored;
+
         public float Current { get; private set; }
         public float Maximum => maximum;
         public bool IsDead => Current <= 0f;
@@ -20,6 +22,13 @@ namespace GunBattleArena.Combat
         private void Awake()
         {
             Current = maximum;
+        }
+
+        /// <summary>Back to full health, alive again if it was dead.</summary>
+        public void Restore()
+        {
+            Current = maximum;
+            Restored?.Invoke();
         }
 
         public void TakeDamage(float amount)

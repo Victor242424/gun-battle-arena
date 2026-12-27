@@ -69,6 +69,14 @@ namespace GunBattleArena.Weapons
             return true;
         }
 
+        /// <summary>A full drum, ready to fire. Used when a new round starts.</summary>
+        public void Refill()
+        {
+            RoundsLoaded = data.Capacity;
+            cooldown = 0f;
+            reloadTimeLeft = 0f;
+        }
+
         public void TryReload()
         {
             if (!IsReloading && RoundsLoaded < data.Capacity)

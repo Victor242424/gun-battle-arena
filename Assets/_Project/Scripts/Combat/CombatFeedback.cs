@@ -27,12 +27,14 @@ namespace GunBattleArena.Combat
         {
             health.Damaged += OnDamaged;
             health.Died += OnDied;
+            health.Restored += OnRestored;
         }
 
         private void OnDisable()
         {
             health.Damaged -= OnDamaged;
             health.Died -= OnDied;
+            health.Restored -= OnRestored;
         }
 
         private void Update()
@@ -71,6 +73,15 @@ namespace GunBattleArena.Combat
             transform.SetPositionAndRotation(
                 new Vector3(transform.position.x, radius, transform.position.z),
                 Quaternion.Euler(0f, 0f, 90f));
+        }
+
+        // Whoever restores the health also stands the character back up.
+        private void OnRestored()
+        {
+            GetComponent<Collider>().enabled = true;
+            body.SetPropertyBlock(null);
+            flashTimeLeft = 0f;
+            textTimeLeft = 0f;
         }
 
         private void OnGUI()

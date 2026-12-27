@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GunBattleArena.Combat;
+using GunBattleArena.Duel;
 using GunBattleArena.Game;
 using GunBattleArena.Player;
 using GunBattleArena.Weapons;
@@ -11,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace GunBattleArena.EditorTools
 {
     /// <summary>
-    /// Duel stage D1: builds the 40 x 26 m duel scene. Each half is the other rotated 180
+    /// Duel stages D1 and D2: builds the 40 x 26 m duel scene. Each half is the other rotated 180
     /// degrees. Running it again rebuilds the scene and discards manual changes to it.
     /// </summary>
     public static class DuelSceneSetup
@@ -192,18 +193,19 @@ namespace GunBattleArena.EditorTools
                 ProjectSetup.GetMaterial("Player", 0.8f), "Player");
             player.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
-            // The enemy is still a standing target; it gets the AI in stages D4 and D5.
             GameObject enemy = ProjectSetup.CreateCharacter("Enemy", new Vector3(17f, 1f, 0f),
                 ProjectSetup.GetMaterial("Enemy", 0.15f), "Character");
-            Health health = enemy.AddComponent<Health>();
-            enemy.AddComponent<CombatFeedback>();
+            enemy.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
 
             PlayerSetup.Configure(player, camera);
-            if (!WeaponSetup.Configure(player))
+            if (!WeaponSetup.Configure(player) || !WeaponSetup.Configure(enemy))
             {
                 Debug.LogError("The duel scene was not saved.");
                 return false;
             }
+
+            // The ammunition counter is for the player only.
+            Object.DestroyImmediate(enemy.GetComponent<AmmoHud>());
 
             var movement = new SerializedObject(player.GetComponent<PlayerMovement>());
             movement.FindProperty("speed").floatValue = MoveSpeed;
@@ -211,12 +213,59 @@ namespace GunBattleArena.EditorTools
 
             ShotVisualizer view = player.GetComponent<ShotVisualizer>();
             view.enabled = false;
+            enemy.GetComponent<ShotVisualizer>().enabled = false;
 
-            var session = new SerializedObject(new GameObject("Game").AddComponent<GameSession>());
-            session.FindProperty("enemy").objectReferenceValue = health;
+            // A stand-in until the AI: it shoots at the player when switched on with F2.
+            var shooter = enemy.AddComponent<PracticeShooter>();
+            var shooterData = new SerializedObject(shooter);
+            shooterData.FindProperty("target").objectReferenceValue = player.transform;
+            shooterData.ApplyModifiedPropertiesWithoutUndo();
+
+            Fighter playerFighter = AddFighter(player,
+                player.GetComponent<PlayerController>(),
+                player.GetComponent<PlayerMovement>(),
+                player.GetComponent<PlayerAim>());
+            Fighter enemyFighter = AddFighter(enemy, shooter);
+
+            var game = new GameObject("Game");
+
+            // GameSession keeps F1, F5 and Esc. DuelMatch owns rounds and score.
+            var session = new SerializedObject(game.AddComponent<GameSession>());
             session.FindProperty("ballisticsView").objectReferenceValue = view;
             session.ApplyModifiedPropertiesWithoutUndo();
+
+            var match = new SerializedObject(game.AddComponent<DuelMatch>());
+            match.FindProperty("player").objectReferenceValue = playerFighter;
+            match.FindProperty("enemy").objectReferenceValue = enemyFighter;
+            match.FindProperty("practiceShooter").objectReferenceValue = shooter;
+            match.ApplyModifiedPropertiesWithoutUndo();
             return true;
+        }
+
+        /// <param name="controls">What stops working while the character is dead.</param>
+        private static Fighter AddFighter(GameObject character, params Behaviour[] controls)
+        {
+            // Added after the player setup, which swaps the collider these components need.
+            character.AddComponent<Health>();
+            character.AddComponent<CombatFeedback>();
+            var fighter = character.AddComponent<Fighter>();
+
+            var data = new SerializedObject(fighter);
+            SerializedProperty list = data.FindProperty("controls");
+            list.arraySize = controls.Length;
+            for (int i = 0; i < controls.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = controls[i];
+            }
+
+            data.ApplyModifiedPropertiesWithoutUndo();
+
+            // Duel bullets can hit both characters.
+            var weapon = new SerializedObject(character.GetComponent<Weapon>());
+            weapon.FindProperty("hitMask").intValue =
+                LayerMask.GetMask("Default", "Environment", "Character", "Player");
+            weapon.ApplyModifiedPropertiesWithoutUndo();
+            return fighter;
         }
 
         // F5 reloads a scene by its build index, so the duel scene has to be in the list.

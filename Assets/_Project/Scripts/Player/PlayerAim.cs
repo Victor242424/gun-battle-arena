@@ -31,6 +31,16 @@ namespace GunBattleArena.Player
             line.positionCount = 2;
         }
 
+        private void OnEnable()
+        {
+            line.enabled = true;
+        }
+
+        private void OnDisable()
+        {
+            line.enabled = false;
+        }
+
         public void AimAt(Vector3 point)
         {
             Vector3 direction = point - transform.position;
