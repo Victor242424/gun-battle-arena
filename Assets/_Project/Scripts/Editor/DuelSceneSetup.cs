@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace GunBattleArena.EditorTools
 {
     /// <summary>
-    /// Duel stages D1 to D3: builds the 40 x 26 m duel scene. Each half is the other rotated 180
+    /// Duel stages D1 to D4: builds the 40 x 26 m duel scene. Each half is the other rotated 180
     /// degrees. Running it again rebuilds the scene and discards manual changes to it.
     /// </summary>
     public static class DuelSceneSetup
@@ -22,7 +22,7 @@ namespace GunBattleArena.EditorTools
         private const float Width = 40f;
         private const float Length = 26f;
         private const float BoundaryThickness = 0.5f;
-        private const float MoveSpeed = 8f;
+        private const float MoveSpeed = 16f;
 
         // All cover is taller than the gun, which is 1.3 m above the floor.
         private const float ConcreteHeight = 2.2f;
@@ -68,6 +68,7 @@ namespace GunBattleArena.EditorTools
             Transform arena = new GameObject("Arena").transform;
             BuildBoundary(arena);
             BuildCover(arena);
+            arena.gameObject.AddComponent<DuelNavMesh>();
             Camera camera = BuildCamera();
             ProjectSetup.CreateLight();
 
@@ -207,25 +208,37 @@ namespace GunBattleArena.EditorTools
             // The ammunition counter is for the player only.
             Object.DestroyImmediate(enemy.GetComponent<AmmoHud>());
 
-            var movement = new SerializedObject(player.GetComponent<PlayerMovement>());
-            movement.FindProperty("speed").floatValue = MoveSpeed;
-            movement.ApplyModifiedPropertiesWithoutUndo();
+            // Both fighters walk the same way, at the same speed.
+            Object.DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
+            var enemyController = enemy.AddComponent<CharacterController>();
+            enemyController.height = 2f;
+            enemyController.radius = 0.5f;
+            enemy.AddComponent<PlayerMovement>();
+            SetSpeed(player);
+            SetSpeed(enemy);
 
             ShotVisualizer view = player.GetComponent<ShotVisualizer>();
             view.enabled = false;
             enemy.GetComponent<ShotVisualizer>().enabled = false;
 
-            // A stand-in until the AI: it shoots at the player when switched on with F2.
+            // A stand-in until the AI can shoot: it shoots at the player when switched on with F2.
             var shooter = enemy.AddComponent<PracticeShooter>();
             var shooterData = new SerializedObject(shooter);
             shooterData.FindProperty("target").objectReferenceValue = player.transform;
             shooterData.ApplyModifiedPropertiesWithoutUndo();
 
+            var brain = enemy.AddComponent<EnemyBrain>();
+            var brainData = new SerializedObject(brain);
+            brainData.FindProperty("target").objectReferenceValue = player.transform;
+            brainData.FindProperty("sightBlockers").intValue = LayerMask.GetMask("Environment");
+            brainData.ApplyModifiedPropertiesWithoutUndo();
+
             Fighter playerFighter = AddFighter(player,
                 player.GetComponent<PlayerController>(),
                 player.GetComponent<PlayerMovement>(),
                 player.GetComponent<PlayerAim>());
-            Fighter enemyFighter = AddFighter(enemy, shooter);
+            Fighter enemyFighter = AddFighter(enemy, shooter, brain,
+                enemy.GetComponent<PlayerMovement>());
 
             var game = new GameObject("Game");
 
@@ -240,6 +253,13 @@ namespace GunBattleArena.EditorTools
             match.FindProperty("practiceShooter").objectReferenceValue = shooter;
             match.ApplyModifiedPropertiesWithoutUndo();
             return true;
+        }
+
+        private static void SetSpeed(GameObject character)
+        {
+            var movement = new SerializedObject(character.GetComponent<PlayerMovement>());
+            movement.FindProperty("speed").floatValue = MoveSpeed;
+            movement.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <param name="controls">What stops working while the character is dead.</param>
