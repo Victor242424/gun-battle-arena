@@ -116,6 +116,41 @@ namespace GunBattleArena.Tests
             Assert.AreEqual(2.15f, bullet.Position.z - Origin.z, 0.001f);
         }
 
+        /// <summary>Traces in short segments, as a physical bullet does.</summary>
+        private Bullet ShootInSteps(params float[] ends)
+        {
+            Physics.SyncTransforms();
+            var bullet = new Bullet(Origin, Vector3.forward * 420f, 0.0156f, 1f);
+            var tracer = new BallisticTracer();
+            foreach (float end in ends)
+            {
+                tracer.TraceSegment(bullet, Origin + Vector3.forward * end,
+                    Physics.DefaultRaycastLayers, impacts);
+            }
+
+            return bullet;
+        }
+
+        [Test]
+        public void SegmentEndingOnAFace_CountsTheBoardOnce()
+        {
+            Board(2f, 0.05f);
+
+            Assert.AreEqual(1035.92f, ShootInSteps(1f, 2f, 3f).Energy, Tolerance);
+            Assert.AreEqual(1, impacts.Count);
+        }
+
+        [Test]
+        public void TouchingBoards_SplitAtTheSeam_AreBothCounted()
+        {
+            Board(2f, 0.1f);
+            Board(2.1f, 0.1f);
+
+            // Two surfaces plus 20 cm of wood.
+            Assert.AreEqual(95.92f, ShootInSteps(2.1f, 4f).Energy, Tolerance);
+            Assert.AreEqual(2, impacts.Count);
+        }
+
         [Test]
         public void ColliderWithoutSurface_StopsTheBullet()
         {

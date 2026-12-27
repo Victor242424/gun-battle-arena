@@ -13,17 +13,30 @@ namespace GunBattleArena.Weapons
         [SerializeField] private LayerMask hitMask;
         [SerializeField, Min(1f)] private float range = 60f;
 
+        [SerializeField, Tooltip("Fire a Rigidbody bullet that takes time to arrive. " +
+            "Off: the shot is resolved instantly.")]
+        private bool physicalBullet;
+
+        [SerializeField, Tooltip("Line drawn behind a Rigidbody bullet.")]
+        private Material streakMaterial;
+
         private readonly BallisticTracer tracer = new BallisticTracer();
         private readonly List<Impact> impacts = new List<Impact>();
         private float cooldown;
         private float reloadTimeLeft;
 
-        /// <summary>Raised after each shot: origin, final bullet position and impacts.</summary>
+        /// <summary>Raised the moment the trigger is pulled.</summary>
+        public event Action Shot;
+
+        /// <summary>
+        /// Raised when the bullet's flight is over: origin, final bullet position and impacts.
+        /// </summary>
         public event Action<Vector3, Vector3, IReadOnlyList<Impact>> Fired;
 
         public int RoundsLoaded { get; private set; }
         public int Capacity => data.Capacity;
         public bool IsReloading => reloadTimeLeft > 0f;
+        public bool UsesPhysicalBullet => physicalBullet;
 
         private void Awake()
         {
@@ -59,6 +72,15 @@ namespace GunBattleArena.Weapons
             cooldown = data.FireInterval;
 
             AmmoData ammo = data.Ammo;
+            Shot?.Invoke();
+
+            if (physicalBullet)
+            {
+                ProjectileBullet.Launch(origin, direction.normalized * ammo.MuzzleVelocity,
+                    ammo, hitMask, range, streakMaterial, OnBulletFinished);
+                return true;
+            }
+
             var bullet = new Bullet(origin, direction.normalized * ammo.MuzzleVelocity,
                 ammo.MassKg, ammo.PenetrationFactor);
 
@@ -75,6 +97,11 @@ namespace GunBattleArena.Weapons
             RoundsLoaded = data.Capacity;
             cooldown = 0f;
             reloadTimeLeft = 0f;
+        }
+
+        private void OnBulletFinished(Vector3 origin, Vector3 end, IReadOnlyList<Impact> hits)
+        {
+            Fired?.Invoke(origin, end, hits);
         }
 
         public void TryReload()

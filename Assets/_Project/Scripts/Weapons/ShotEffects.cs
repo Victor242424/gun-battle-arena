@@ -24,11 +24,13 @@ namespace GunBattleArena.Weapons
 
         private void OnEnable()
         {
+            weapon.Shot += OnShot;
             weapon.Fired += OnFired;
         }
 
         private void OnDisable()
         {
+            weapon.Shot -= OnShot;
             weapon.Fired -= OnFired;
             SetVisible(false);
         }
@@ -47,12 +49,22 @@ namespace GunBattleArena.Weapons
             }
         }
 
+        private void OnShot()
+        {
+            tracerLine.enabled = false;
+            muzzleFlash.SetActive(true);
+            timeLeft = duration;
+        }
+
         private void OnFired(Vector3 origin, Vector3 end, IReadOnlyList<Impact> impacts)
         {
-            tracerLine.SetPosition(0, origin);
-            tracerLine.SetPosition(1, end);
-            SetVisible(true);
-            timeLeft = duration;
+            // A physical bullet draws its own streak while it flies.
+            if (!weapon.UsesPhysicalBullet)
+            {
+                tracerLine.SetPosition(0, origin);
+                tracerLine.SetPosition(1, end);
+                tracerLine.enabled = true;
+            }
 
             if (debugView != null && debugView.isActiveAndEnabled)
             {

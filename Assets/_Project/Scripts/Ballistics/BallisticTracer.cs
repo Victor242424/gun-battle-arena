@@ -13,6 +13,10 @@ namespace GunBattleArena.Ballistics
         private const int MaxHits = 32;
         private const float Margin = 0.1f;
 
+        // The cast looks this far past the end. Without it, an object that begins exactly
+        // where one segment ends could be missed by both that segment and the next.
+        private const float SeamMargin = 0.01f;
+
         private readonly RaycastHit[] hits = new RaycastHit[MaxHits];
         private readonly float[] distances = new float[MaxHits];
 
@@ -91,7 +95,7 @@ namespace GunBattleArena.Ballistics
             do
             {
                 length = reach;
-                count = Physics.RaycastNonAlloc(origin, direction, hits, length, layerMask,
+                count = Physics.RaycastNonAlloc(origin, direction, hits, length + SeamMargin, layerMask,
                     QueryTriggerInteraction.Ignore);
 
                 for (int i = 0; i < count; i++)

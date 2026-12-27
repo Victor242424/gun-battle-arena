@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 namespace GunBattleArena.EditorTools
 {
     /// <summary>
-    /// Duel stages D1 and D2: builds the 40 x 26 m duel scene. Each half is the other rotated 180
+    /// Duel stages D1 to D3: builds the 40 x 26 m duel scene. Each half is the other rotated 180
     /// degrees. Running it again rebuilds the scene and discards manual changes to it.
     /// </summary>
     public static class DuelSceneSetup
@@ -264,6 +264,9 @@ namespace GunBattleArena.EditorTools
             var weapon = new SerializedObject(character.GetComponent<Weapon>());
             weapon.FindProperty("hitMask").intValue =
                 LayerMask.GetMask("Default", "Environment", "Character", "Player");
+            weapon.FindProperty("physicalBullet").boolValue = true;
+            weapon.FindProperty("streakMaterial").objectReferenceValue =
+                TestRangeSetup.UnlitMaterial("ShotPath", Color.yellow);
             weapon.ApplyModifiedPropertiesWithoutUndo();
             return fighter;
         }
