@@ -1,0 +1,6 @@
+{
+    "name": "GunBattleArena.Ballistics",
+    "rootNamespace": "GunBattleArena.Ballistics",
+    "references": [],
+    "autoReferenced": true
+}
